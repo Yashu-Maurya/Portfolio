@@ -1,0 +1,41 @@
+name: Sync private portfolio
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: sync-private-portfolio-main
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'Yashu-Maurya/Portfolio' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fast-forward the private portfolio
+        env:
+          PORTFOLIO_MIRROR_SSH_KEY: ${{ secrets.PORTFOLIO_MIRROR_SSH_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$PORTFOLIO_MIRROR_SSH_KEY" ]]; then
+            echo "::error::The PORTFOLIO_MIRROR_SSH_KEY secret is missing."
+            exit 1
+          fi
+
+          sync_dir="$(mktemp -d)"
+          trap 'rm -rf "$sync_dir"' EXIT
+          umask 077
+          printf '%s\n' "$PORTFOLIO_MIRROR_SSH_KEY" > "$sync_dir/key"
+          unset PORTFOLIO_MIRROR_SSH_KEY
+          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$sync_dir/known_hosts"
+
+          git init --bare --quiet "$sync_dir/repo"
+          git -C "$sync_dir/repo" fetch --no-tags https://github.com/Yashu-Maurya/Portfolio.git refs/heads/main:refs/heads/main
+          export GIT_SSH_COMMAND="ssh -i $sync_dir/key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$sync_dir/known_hosts"
+          git -C "$sync_dir/repo" push git@github.com:Yashu-Maurya/yashu-maurya-portfolio.git refs/heads/main:refs/heads/main

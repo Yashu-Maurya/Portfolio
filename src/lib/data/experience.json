@@ -1,0 +1,20 @@
+[
+	{
+		"title": "Engineer Powertrains",
+		"company": "Continuum Motorsports MITB",
+		"employmentType": "Full-time",
+		"location": "Bengaluru, Karnataka, India · On-site",
+		"startDate": "Feb 2026",
+		"endDate": "",
+		"description": "Designed and analyzed drivetrain components for a Formula Student electric vehicle using Autodesk Fusion 360 and Ansys."
+	},
+	{
+		"title": "Web Developer",
+		"company": "Eterna Infotech",
+		"employmentType": "Internship",
+		"location": "Remote",
+		"startDate": "May 2026",
+		"endDate": "Aug 2026",
+		"description": "Built full-stack applications with the MERN stack and MySQL, reducing REST API data retrieval latency by more than 35%. Integrated real-time communication using WebRTC and the Amazon Chime SDK."
+	}
+]
